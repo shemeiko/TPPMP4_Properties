@@ -1,4 +1,4 @@
-import Playgrounds
+import Foundation
 
 enum CalculatorError: Error {
     case zeroDenominator
@@ -198,72 +198,70 @@ final class Calculator: Sendable {
     }
 }
 
-#Playground {
+do {
+    let calculator = Calculator.shared
+    let secondCalculator = Calculator.shared
+
+    print("Singleton:", calculator === secondCalculator)
+
+    let a = try Rational(1, 2)
+    let b = try Rational(3, 4)
+    let c = try Rational(2, 3)
+
+    // чотири арифметичні операції
+    print("1/2 + 3/4 =", try Calculator.add(a, b))
+    print("1/2 - 3/4 =", try Calculator.subtract(a, b))
+    print("1/2 * 3/4 =", try calculator.multiply(a, b))
+    print("1/2 / 3/4 =", try calculator.divide(a, b))
+
+    // перевірка пріоритету операцій
+    let result1 = try calculator.calculate(
+        numbers: [a, b, c],
+        operators: ["+", "*"]
+    )
+
+    let result2 = try calculator.calculate(
+        numbers: [a, b, c],
+        operators: ["-", "/"]
+    )
+
+    print("1/2 + 3/4 * 2/3 =", result1)
+    print("1/2 - 3/4 / 2/3 =", result2)
+
+    // порівняння
+    let equalNumber = try Rational(2, 4)
+
+    print("1/2 == 2/4:", a == equalNumber)
+    print("1/2 < 3/4:", a < b)
+    print("3/4 > 1/2:", b > a)
+
+    // копіювання
+    let copied = try a.copy()
+
+    print("Копія:", copied)
+    print("Значення однакові:", a == copied)
+    print("Об’єкти різні:", a !== copied)
+
+    // від’ємний знаменник і скорочення
+    let negative = try Rational(2, -4)
+    print("2/(-4) =", negative)
+
+    // перевірка ділення на нуль
     do {
-        let calculator = Calculator.shared
-        let secondCalculator = Calculator.shared
-
-        print("Singleton:", calculator === secondCalculator)
-
-        let a = try Rational(1, 2)
-        let b = try Rational(3, 4)
-        let c = try Rational(2, 3)
-
-        // чотири арифметичні операції
-        print("1/2 + 3/4 =", try Calculator.add(a, b))
-        print("1/2 - 3/4 =", try Calculator.subtract(a, b))
-        print("1/2 * 3/4 =", try calculator.multiply(a, b))
-        print("1/2 / 3/4 =", try calculator.divide(a, b))
-
-        // перевірка пріоритету операцій
-        let result1 = try calculator.calculate(
-            numbers: [a, b, c],
-            operators: ["+", "*"]
-        )
-
-        let result2 = try calculator.calculate(
-            numbers: [a, b, c],
-            operators: ["-", "/"]
-        )
-
-        print("1/2 + 3/4 * 2/3 =", result1)
-        print("1/2 - 3/4 / 2/3 =", result2)
-
-        // порівняння
-        let equalNumber = try Rational(2, 4)
-
-        print("1/2 == 2/4:", a == equalNumber)
-        print("1/2 < 3/4:", a < b)
-        print("3/4 > 1/2:", b > a)
-
-        // копіювання
-        let copied = try a.copy()
-
-        print("Копія:", copied)
-        print("Значення однакові:", a == copied)
-        print("Об’єкти різні:", a !== copied)
-
-        // від’ємний знаменник і скорочення
-        let negative = try Rational(2, -4)
-        print("2/(-4) =", negative)
-
-        // перевірка ділення на нуль
-        do {
-            let zero = try Rational(0, 1)
-            let result = try calculator.divide(a, zero)
-            print(result)
-        } catch {
-            print("Ділення на нуль заборонено")
-        }
-
-        // перевірка нульового знаменника
-        do {
-            let invalid = try Rational(1, 0)
-            print(invalid)
-        } catch {
-            print("Знаменник не може дорівнювати нулю")
-        }
+        let zero = try Rational(0, 1)
+        let result = try calculator.divide(a, zero)
+        print(result)
     } catch {
-        print("Помилка:", error)
+        print("Ділення на нуль заборонено")
     }
+
+    // перевірка нульового знаменника
+    do {
+        let invalid = try Rational(1, 0)
+        print(invalid)
+    } catch {
+        print("Знаменник не може дорівнювати нулю")
+    }
+} catch {
+    print("Помилка:", error)
 }
